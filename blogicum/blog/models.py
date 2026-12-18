@@ -11,6 +11,8 @@ User = get_user_model()
 # В теории рассказывают про абстрактные модели, так что студенты знают,
 # что это и мы требуем от них реализацию.
 class Category(PublishedAndCreatedAt):
+    """Тематическая категория публикаций."""
+
     # Надо исправить:
     # Все магические числа выносим в константы (не файл settings.py).
     title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
@@ -30,6 +32,8 @@ class Category(PublishedAndCreatedAt):
     # Не забываем наследовать мету от меты родителя,
     # если у нас есть сортировка в мете родителя.
     class Meta(PublishedAndCreatedAt.Meta):
+        """Названия модели в админке."""
+
         # Надо исправить:
         # Для всех моделей нужны verbose_name и verbose_name_plural
         # на русском языке.
@@ -40,21 +44,29 @@ class Category(PublishedAndCreatedAt):
     # Так как длина этого поля может быть большой, лучше его срезать
     # и так же убрать срез в константу.
     def __str__(self) -> str:
+        """Возвращает начало заголовка."""
         return self.title[:STR_LENGTH]
 
 
 class Location(PublishedAndCreatedAt):
+    """Географическая метка публикации."""
+
     name = models.CharField('Название места', max_length=FIELDS_MAX_LENGTH)
 
     class Meta(PublishedAndCreatedAt.Meta):
+        """Названия модели в админке."""
+
         verbose_name = 'местоположение'
         verbose_name_plural = 'Местоположения'
 
     def __str__(self) -> str:
+        """Возвращает начало названия места."""
         return self.name[:STR_LENGTH]
 
 
 class Post(PublishedAndCreatedAt):
+    """Публикация в блоге."""
+
     title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
     text = models.TextField('Текст')
     pub_date = models.DateTimeField(
@@ -97,6 +109,8 @@ class Post(PublishedAndCreatedAt):
     # Так как у поста, мы переопределяем сортировку, то наследовать
     # мету от родителя не нужно.
     class Meta:
+        """Связи, названия модели и сортировка постов."""
+
         # Можно лучше:
         # Можно сделать один в мете related_name по умолчанию
         # https://docs.djangoproject.com/en/4.2/ref/models/options/#django.db.models.Options.default_related_name
@@ -109,10 +123,13 @@ class Post(PublishedAndCreatedAt):
         ordering = ('-pub_date', )
 
     def __str__(self) -> str:
+        """Возвращает начало заголовка."""
         return self.title[:STR_LENGTH]
 
 
 class Comment(models.Model):
+    """Комментарий к публикации."""
+
     text = models.TextField('Текст комментария')
     post = models.ForeignKey(
         Post,
@@ -128,6 +145,35 @@ class Comment(models.Model):
     created_at = models.DateTimeField('Добавлено', auto_now_add=True)
 
     class Meta:
+        """Комментарии идут от старых к новым."""
+
         ordering = ('created_at',)
         verbose_name = 'комментарий'
         verbose_name_plural = 'Комментарии'
+
+
+class CommentLike(models.Model):
+    """Лайк комментария от пользователя."""
+
+    comment = models.ForeignKey(
+        Comment,
+        on_delete=models.CASCADE,
+        related_name='likes',
+        verbose_name='Комментарий',
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        verbose_name='Кто лайкнул',
+    )
+
+    class Meta:
+        """Один пользователь лайкает комментарий один раз."""
+
+        verbose_name = 'лайк комментария'
+        verbose_name_plural = 'Лайки комментариев'
+        constraints = (
+            models.UniqueConstraint(
+                fields=('comment', 'user'), name='unique_comment_like'
+            ),
+        )

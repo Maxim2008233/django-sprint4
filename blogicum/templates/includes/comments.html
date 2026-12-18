@@ -19,6 +19,17 @@
       <small class="text-muted">{{ comment.created_at }}</small>
       <br>
       {{ comment.text|linebreaksbr }}
+      <br>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'blog:like_comment' post.id comment.id %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            {% if comment.liked %}♥{% else %}♡{% endif %} {{ comment.like_count }}
+          </button>
+        </form>
+      {% else %}
+        <small class="text-muted">♡ {{ comment.like_count }}</small>
+      {% endif %}
     </div>
     {% if user == comment.author %}
       <a class="btn btn-sm text-muted" href="{% url 'blog:edit_comment' post.id comment.id %}" role="button">

@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.models import Group
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import Category, Location, Post, User
+from .models import Category, CommentLike, Location, Post, User
 
 admin.site.unregister(User)
 
@@ -16,6 +16,8 @@ admin.site.unregister(User)
 # кол-во постов у пользователя.
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
+    """Админка пользователей с количеством их постов."""
+
     list_display = ('id', 'username', 'email', 'first_name',
                     'last_name', 'posts_count')
     search_fields = ('username', 'email')
@@ -32,6 +34,7 @@ class UserAdmin(BaseUserAdmin):
     # Для того чтобы изменить описание можно использовать декоратор
     @admin.display(description='Постов у пользователя')
     def posts_count(self, obj):
+        """Возвращает количество постов пользователя."""
         return obj.posts.count()
 
 
@@ -39,6 +42,8 @@ class UserAdmin(BaseUserAdmin):
 # Можно рассказать о декораторе для регистрации админок.
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
+    """Настройки админки для публикаций."""
+
     search_fields = ('text', )
     list_display = ('id', 'title', 'author', 'text', 'category',
                     'pub_date', 'location', 'is_published', 'created_at')
@@ -50,6 +55,8 @@ class PostAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    """Настройки админки для категорий."""
+
     search_fields = ('title', )
     list_display = ('pk', 'title', 'description', 'slug',
                     'is_published', 'created_at')
@@ -60,6 +67,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Location)
 class LocationAdmin(admin.ModelAdmin):
+    """Настройки админки для местоположений."""
+
     search_fields = ('name', )
     list_display = ('pk', 'name', 'is_published', 'created_at')
     list_editable = ('is_published', )
@@ -71,6 +80,7 @@ class LocationAdmin(admin.ModelAdmin):
 # Так же можно рассказать, как убрать раздел групп, из админки,
 # нужно импортировать её и выполнить следующий код:
 admin.site.unregister(Group)
+admin.site.register(CommentLike)
 
 # Можно лучше:
 # Можно написать полноценные классы ModelAdmin.
